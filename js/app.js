@@ -340,7 +340,7 @@ function viewDados() {
     '<li>Exporte do Protheus (Consulta Genérica): <b>SE1, SE2</b> (obrigatórios) e <b>SA1, SA2, SA3, SA6, FRV, SED</b>.</li>' +
     '<li>Data-base (dia da extração): <input type="date" id="dbDate" value="' + esc(pending?.database || todayIso()) + '"></li>' +
     '<li><button id="pick">Selecionar arquivos</button> <span id="pstatus" class="muted"></span></li>' +
-    '<li>Confira o resumo e clique em <b>' + (modo === 'supabase' ? 'Enviar ao Supabase' : 'Usar neste navegador') + '</b>.</li></ol>' +
+    '<li>Confira o resumo e clique em <b>' + (modo === 'supabase' ? 'Publicar no Supabase' : 'Usar neste navegador') + '</b>.</li></ol>' +
     '<p class="note">Cada carga <b>substitui</b> as bases inteiras: nada é somado nem duplicado. As tratativas da cobrança e a lista de empresas do grupo são mantidas.</p></div>';
   h += '<div class="panel"><h3>Resumo da carga</h3>';
   if (pending) {
@@ -351,7 +351,7 @@ function viewDados() {
       '<p class="note">Intragrupo reconhecido: ' + num(gR) + ' títulos a receber e ' + num(gP) + ' a pagar.</p>' +
       (p.ignorados.length ? '<p class="muted">Ignorados: ' + esc(p.ignorados.join(', ')) + '</p>' : '') + (p.avisos.length ? '<ul>' + p.avisos.map((w) => '<li class="muted">' + esc(w) + '</li>').join('') + '</ul>' : '') +
       '<div class="progress" id="upProg" hidden><div></div></div><p class="note" id="upStatus"></p>' +
-      (modo === 'supabase' ? '<button id="sendSb">Enviar ao Supabase</button> ' : '') + '<button class="sec" id="useLocal">Usar só neste navegador</button> <button class="sec" id="cancel">Cancelar</button>';
+      (modo === 'supabase' ? '<button id="sendSb">Publicar no Supabase</button> ' : '') + '<button class="sec" id="useLocal">Só visualizar (não publica)</button> <button class="sec" id="cancel">Cancelar</button>';
   } else h += '<p class="muted">Nenhuma carga em andamento.</p>';
   h += '</div></div>';
   h += '<div class="grid2"><div class="panel"><h3>Histórico de cargas</h3>' + (CARGAS.length ? table('cargas', ['Data-base', 'Enviado em', 'Usuário', 'Receber', 'Pagar', 'Saldo receber', 'Saldo pagar'], CARGAS.map((c) => ({cells: [fdate(c.data_base), new Date(c.criado_em).toLocaleString('pt-BR'), c.usuario, num(c.linhas_receber), num(c.linhas_pagar), money(c.saldo_receber), money(c.saldo_pagar)], sort: [c.data_base, c.criado_em]})), [3, 4, 5, 6], {maxh: 300}) : '<p class="muted">' + (modo === 'supabase' ? 'Nenhuma carga registrada.' : 'Disponível com login no Supabase.') + '</p>') + '</div>';
@@ -501,7 +501,7 @@ function ligarFiltros() {
   }
   sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   const entrar = async () => {
-    const {data: {user: u}} = await sb.auth.getUser(); user = u;
+    const {data: {user: u}} = await sb.auth.getUser(); user = u; modo = 'supabase';
     $('login').hidden = true; $('app').hidden = false; $('view').innerHTML = '<div class="empty">Carregando dados do Supabase…</div>';
     try { await carregarSupabase(); iniciarApp(); }
     catch (e) { $('view').innerHTML = '<div class="empty"><p class="bad">Erro ao ler o Supabase: ' + esc(e.message || e) + '</p><p>Confira se o script <b>supabase/schema.sql</b> foi executado.</p></div>'; header(); }
