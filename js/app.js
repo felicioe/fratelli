@@ -506,13 +506,14 @@ function ligarFiltros() {
     try { await carregarSupabase(); iniciarApp(); }
     catch (e) { $('view').innerHTML = '<div class="empty"><p class="bad">Erro ao ler o Supabase: ' + esc(e.message || e) + '</p><p>Confira se o script <b>supabase/schema.sql</b> foi executado.</p></div>'; header(); }
   };
+  if (cfg.loginEmail) { $('login-email-box').hidden = true; $('login-email').value = cfg.loginEmail; }
   $('login-form').onsubmit = async (ev) => {
     ev.preventDefault(); $('login-status').textContent = 'Entrando…';
     const {error} = await sb.auth.signInWithPassword({email: $('login-email').value.trim(), password: $('login-senha').value});
-    if (error) { $('login-status').textContent = 'Login inválido: ' + error.message; return; }
+    if (error) { $('login-status').textContent = /invalid/i.test(error.message) ? 'Senha incorreta.' : 'Erro: ' + error.message; return; }
     entrar();
   };
   const {data: {session}} = await sb.auth.getSession();
-  if (session) entrar(); else { $('login').hidden = false; }
+  if (session) entrar(); else { $('login').hidden = false; $('login-senha').focus(); }
 })();
 })();

@@ -3,5 +3,7 @@
 // NUNCA coloque aqui a chave secret / service_role.
 window.FR_CONFIG = {
   supabaseUrl: 'https://nrdbsxycbzudqvrsmffa.supabase.co',
+  // Login só com senha: o painel entra sempre com este usuário do Supabase
+  loginEmail: 'gerencia.financeiro@fratelli.email',
   supabaseAnonKey: 'sb_publishable_xCCkArEZijRgDbwIvyXQpw_RyOlFUYE'
 };
