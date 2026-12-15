@@ -100,3 +100,8 @@ begin
     execute format('create policy "logado grava" on public.%I for all to authenticated using (true) with check (true)', t);
   end loop;
 end $$;
+
+-- Permissões de tabela para usuários logados (projetos novos do Supabase não concedem automaticamente)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.receber, public.pagar, public.empresas_grupo, public.cobranca, public.cargas to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
