@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Financeiro Fratelli — Receber e Pagar</title>
+<style>
+:root{--color-fg:#1a1d24;--color-fg-muted:#5d6472;--color-bg:#f5f6f9;--color-panel:#fff;--color-border-line:#dde1e8;--color-ok:#2e9e6a;--color-warn:#e3a21a;--color-bad:#d1453b;
+--font-anthropic-sans:"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;--cds-font-size-caption:12px;--cds-font-size-body:15px;--cds-font-size-heading:16px;--cds-font-size-title:26px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:12px;--cds-gap-md:18px;--cds-gap-lg:24px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:10px;--cds-chart-muted:#c9d3ea;--cds-chart-grid:#e9ecf2;--cds-chart-axis:#b7bfcc;
+--cds-text-secondary:#5d6472;--cds-surface-popover:#fff;--cds-border:#dde1e8;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root{--color-fg:#e9ecf2;--color-fg-muted:#a2a9b6;--color-bg:#14171d;--color-panel:#1d2129;--color-border-line:#313744;--cds-chart-muted:#34405c;--cds-chart-grid:#2a303b;--cds-chart-axis:#4a5263;--cds-text-secondary:#a2a9b6;--cds-surface-popover:#232833;--cds-border:#3a4150}}
+*{box-sizing:border-box}body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:14px}
+.fr{max-width:1400px;margin:0 auto;padding:20px}
+.dash-select{appearance:auto;padding:7px 8px;border:1px solid var(--color-border-line);border-radius:8px;background-color:var(--color-panel);color:var(--color-fg);font:inherit;font-size:13px}
+.dash-skeleton{opacity:.35}
+.fr-carga{margin:var(--cds-gap-md) 0}.fr-carga .nt{margin:6px 0;font-size:12px;color:var(--color-fg-muted)}
+
+.fr{--fr-blue:#012080;font-variant-numeric:tabular-nums}
+.fr-head{display:flex;align-items:center;gap:var(--cds-gap-lg);background:var(--fr-blue);color:#fff;border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);flex-wrap:wrap}
+.fr-head img{height:34px;width:auto;display:block}
+.fr-head h1{margin:0;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);color:#fff}
+.fr-head p{margin:2px 0 0;font-size:var(--cds-font-size-caption);opacity:.85}
+.fr-take{margin:var(--cds-gap-md) 0;font-size:var(--cds-font-size-body);line-height:1.5}
+.fr-take b{font-weight:var(--cds-font-weight-medium)}
+.fr-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-sm);margin-bottom:var(--cds-gap-md)}
+.fr-filters label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fr-filters .dash-select{width:100%}
+.fr-btn{align-self:end;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:var(--cds-radius);padding:7px 12px;cursor:pointer;font:inherit;font-size:var(--cds-font-size-caption)}
+.fr-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border-line);margin-bottom:var(--cds-gap-md)}
+.fr-tab{border:0;background:none;padding:10px 14px;cursor:pointer;font:inherit;color:var(--color-fg-muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.fr-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--fr-blue);font-weight:var(--cds-font-weight-medium)}
+.fr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-sm);margin-bottom:var(--cds-gap-md)}
+.fr-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.fr-kpi .lb{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fr-kpi .vl{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:6px 0 2px;white-space:nowrap}
+.fr-kpi .sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fr-kpi.bad .vl{color:var(--color-bad)}
+.fr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-sm);margin-bottom:var(--cds-gap-sm)}
+.fr-card h2{margin:0 0 2px;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.fr-card .nt{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fr-chart{position:relative;min-height:260px}
+.fr-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.fr-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 9px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5}
+.fr-tip .m{color:var(--cds-text-secondary)}
+.fr-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:6px}
+.fr-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.fr-tw{overflow-x:auto}
+.fr-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.fr-table th,.fr-table td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);text-align:left;white-space:nowrap}
+.fr-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.fr-table td.n,.fr-table th.n{text-align:right}
+.fr-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-md)}
+@media print{.fr-tabs,.fr-filters .fr-btn{display:none}.fr-sec{break-before:page}.fr-sec:first-of-type{break-before:auto}}
+</style>
+</head>
+<body>
+
+
+<div class="fr">
+  <header class="fr-head" id="topo">
+    <img src="assets/logo.png" alt="Fratelli">
+    <div>
+      <h1>Painel Financeiro — Contas a Receber e a Pagar</h1>
+      <p>Fonte: TOTVS Protheus (SE1, SE2, SA1, SA3, SA6, SED, FRV) · data-base <span data-draw="database" data-source="data_base">—</span></p>
+    </div>
+  </header>
+
+
+  <div class="fr-card fr-carga" id="carga">
+    <strong>Carregar exportações do Protheus</strong>
+    <p class="nt">Selecione de uma vez os CSV da Consulta Genérica: SE1 e SE2 (obrigatórios) e SA1, SA3, SA6, FRV e SED (enriquecem vendedor, região, cobrador, carteira e natureza). Os arquivos são lidos só neste navegador; nada é enviado a servidor.</p>
+    <input type="file" id="arquivos" multiple accept=".csv">
+    <button type="button" class="fr-btn" id="baixar-bases" hidden>Baixar bases tratadas (CSV para o Supabase)</button>
+    <p class="nt" id="carga-status" aria-live="polite">Nenhum arquivo carregado.</p>
+  </div>
+
+  <p class="fr-take" id="resumo">Inadimplência de <b data-draw="kpi" data-source="rec_kpi" data-field="inad_pct" data-row="0" data-fmt="pct">—</b> da carteira em aberto, com <b data-draw="kpi" data-source="rec_kpi" data-field="vencido" data-row="0" data-fmt="brl">—</b> vencidos. PMR de <b data-draw="kpi" data-source="rec_kpi" data-field="pmr" data-row="0" data-fmt="dias">—</b> contra PMP de <b data-draw="kpi" data-source="pag_kpi" data-field="pmp" data-row="0" data-fmt="dias">—</b> no período selecionado.</p>
+
+  <div class="fr-filters" id="filtros">
+    <label>Período (fluxo)
+      <select class="dash-select" data-draw="f_periodo" aria-label="Período"></select>
+    </label>
+    <label>Vendedor<select class="dash-select" data-draw="f_sel" data-param="vendedor" data-all="Todos" data-source="receber" aria-label="Vendedor"></select></label>
+    <label>Gerente<select class="dash-select" data-draw="f_sel" data-param="gerente" data-all="Todos" data-source="receber" aria-label="Gerente"></select></label>
+    <label>Cobrador / portador<select class="dash-select" data-draw="f_sel" data-param="cobrador" data-all="Todos" data-source="receber" aria-label="Cobrador"></select></label>
+    <label>Usuário de cobrança<select class="dash-select" data-draw="f_sel" data-param="usuario_cobranca" data-all="Todos" data-source="receber" aria-label="Usuário de cobrança"></select></label>
+    <label>Região<select class="dash-select" data-draw="f_sel" data-param="regiao" data-all="Todas" data-source="receber" aria-label="Região"></select></label>
+    <label>UF<select class="dash-select" data-draw="f_sel" data-param="uf" data-all="Todas" data-source="receber" aria-label="UF"></select></label>
+    <label>Carteira<select class="dash-select" data-draw="f_sel" data-param="carteira" data-all="Todas" data-source="receber" aria-label="Carteira"></select></label>
+    <label>Filial (pagar)<select class="dash-select" data-draw="f_sel" data-param="filial" data-all="Todas" data-source="pagar" aria-label="Filial"></select></label>
+    <button type="button" class="fr-btn" id="limpar">Limpar filtros</button>
+  </div>
+
+  <div class="fr-tabs" role="tablist">
+    <button type="button" class="fr-tab" role="tab" data-tab="receber" aria-selected="true">Contas a Receber</button>
+    <button type="button" class="fr-tab" role="tab" data-tab="pagar" aria-selected="false">Contas a Pagar</button>
+  </div>
+
+  <section class="fr-sec" id="receber">
+    <div class="fr-kpis">
+      <div class="fr-card fr-kpi" id="k-aberto" data-embeddable><div class="lb">Carteira em aberto</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="aberto" data-row="0" data-fmt="brl">—</div><div class="sub">Saldo de títulos na data-base</div></div>
+      <div class="fr-card fr-kpi bad" id="k-vencido" data-embeddable><div class="lb">Vencido (inadimplência)</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="vencido" data-row="0" data-fmt="brl">—</div><div class="sub"><span data-draw="kpi" data-source="rec_kpi" data-field="titulos_vencidos" data-row="0" data-fmt="int">—</span> títulos · <span data-draw="kpi" data-source="rec_kpi" data-field="clientes_inad" data-row="0" data-fmt="int">—</span> clientes</div></div>
+      <div class="fr-card fr-kpi bad" id="k-inad" data-embeddable><div class="lb">% Inadimplência</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="inad_pct" data-row="0" data-fmt="pct">—</div><div class="sub">Vencido ÷ carteira em aberto</div></div>
+      <div class="fr-card fr-kpi" id="k-v30" data-embeddable><div class="lb">Vencido há mais de 30 dias</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="vencido_30" data-row="0" data-fmt="brl">—</div><div class="sub">Risco de perda mais alto</div></div>
+      <div class="fr-card fr-kpi" id="k-pmr" data-embeddable><div class="lb">PMR — prazo médio de recebimento</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="pmr" data-row="0" data-fmt="dias">—</div><div class="sub">Emissão → baixa, ponderado por valor recebido no período</div></div>
+      <div class="fr-card fr-kpi" id="k-prazo" data-embeddable><div class="lb">Prazo médio concedido</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="prazo_concedido" data-row="0" data-fmt="dias">—</div><div class="sub">Emissão → vencimento, títulos emitidos no período</div></div>
+      <div class="fr-card fr-kpi" id="k-atraso" data-embeddable><div class="lb">Atraso médio no recebimento</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="atraso_medio" data-row="0" data-fmt="dias">—</div><div class="sub">Vencimento → baixa (negativo = antecipado)</div></div>
+      <div class="fr-card fr-kpi" id="k-receb" data-embeddable><div class="lb">Recebido no período</div><div class="vl dash-skeleton" data-draw="kpi" data-source="rec_kpi" data-field="recebido" data-row="0" data-fmt="brl">—</div><div class="sub">Juros e multas: <span data-draw="kpi" data-source="rec_kpi" data-field="juros_multa" data-row="0" data-fmt="brl">—</span></div></div>
+    </div>
+
+    <div class="fr-grid">
+      <div class="fr-card" id="aging-receber" data-embeddable>
+        <h2>Aging da carteira</h2><p class="nt">Saldo em aberto por faixa de dias em relação ao vencimento</p>
+        <div class="fr-chart" data-draw="aging_r" data-source="rec_aging"></div>
+      </div>
+      <div class="fr-card" id="safra-receber" data-embeddable>
+        <h2>Inadimplência por mês de vencimento</h2><p class="nt">Como foi pago o valor que venceu em cada mês, e quanto segue em aberto</p>
+        <div class="fr-legend"><span><i style="background:var(--color-ok)"></i>Pago em dia</span><span><i style="background:var(--color-warn)"></i>Pago com atraso</span><span><i style="background:var(--color-bad)"></i>Em aberto</span><span>— % em aberto</span></div>
+        <div class="fr-chart" data-draw="safra_r" data-source="rec_safra"></div>
+      </div>
+    </div>
+    <div class="fr-grid">
+      <div class="fr-card" id="recebimento-mensal" data-embeddable>
+        <h2>Recebimentos e PMR por mês</h2><p class="nt">Valor recebido (barras) e PMR do mês (linha, dias)</p>
+        <div class="fr-chart" data-draw="mes_r" data-source="rec_mes"></div>
+      </div>
+      <div class="fr-card" id="regiao-receber" data-embeddable>
+        <h2>Vencido por região</h2><p class="nt">Barra clara: carteira em aberto · barra escura: vencido · % inadimplência</p>
+        <div class="fr-chart" data-draw="hb" data-source="rec_reg" data-label="regiao"></div>
+      </div>
+    </div>
+    <div class="fr-grid">
+      <div class="fr-card" id="vendedor-receber" data-embeddable>
+        <h2>Vencido por vendedor</h2><p class="nt">15 maiores saldos vencidos</p>
+        <div class="fr-chart" data-draw="hb" data-source="rec_vend" data-label="vendedor"></div>
+      </div>
+      <div class="fr-card" id="cobrador-receber" data-embeddable>
+        <h2>Vencido por cobrador / portador</h2><p class="nt">Banco ou empresa de cobrança que detém o título</p>
+        <div class="fr-chart" data-draw="hb" data-source="rec_cob" data-label="cobrador"></div>
+      </div>
+    </div>
+    <div class="fr-card" id="clientes-inadimplentes" data-embeddable>
+      <h2>Maiores clientes inadimplentes</h2><p class="nt">20 maiores saldos vencidos na data-base</p>
+      <div class="fr-tw"><table class="fr-table" data-source="rec_cli" data-row-key="cliente">
+        <thead><tr><th data-field="cliente">Cliente</th><th data-field="uf">UF</th><th data-field="vendedor">Vendedor</th><th class="n" data-field="titulos">Títulos</th><th class="n" data-field="maior_atraso">Maior atraso (dias)</th><th class="n" data-field="vencido">Vencido (R$)</th></tr></thead>
+        <tbody data-draw="t_cli"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="fr-sec" id="pagar" hidden>
+    <div class="fr-kpis">
+      <div class="fr-card fr-kpi" id="kp-aberto" data-embeddable><div class="lb">Total a pagar em aberto</div><div class="vl dash-skeleton" data-draw="kpi" data-source="pag_kpi" data-field="aberto" data-row="0" data-fmt="brl">—</div><div class="sub">Saldo na data-base</div></div>
+      <div class="fr-card fr-kpi bad" id="kp-vencido" data-embeddable><div class="lb">Vencido não pago</div><div class="vl dash-skeleton" data-draw="kpi" data-source="pag_kpi" data-field="vencido" data-row="0" data-fmt="brl">—</div><div class="sub"><span data-draw="kpi" data-source="pag_kpi" data-field="titulos_vencidos" data-row="0" data-fmt="int">—</span> títulos</div></div>
+      <div class="fr-card fr-kpi" id="kp-7" data-embeddable><div class="lb">Vence em 7 dias</div><div class="vl dash-skeleton" data-draw="kpi" data-source="pag_kpi" data-field="vence_7" data-row="0" data-fmt="brl">—</div><div class="sub">Necessidade de caixa imediata</div></div>
+      <div class="fr-card fr-kpi" id="kp-30" data-embeddable><div class="lb">Vence em 30 dias</div><div class="vl dash-skeleton" data-draw="kpi" data-source="pag_kpi" data-field="vence_30" data-row="0" data-fmt="brl">—</div><div class="sub">Inclui os 7 dias</div></div>
+      <div class="fr-card fr-kpi" id="kp-pmp" data-embeddable><div class="lb">PMP — prazo médio de pagamento</div><div class="vl dash-skeleton" data-draw="kpi" data-source="pag_kpi" data-field="pmp" data-row="0" data-fmt="dias">—</div><div class="sub">Emissão → baixa, ponderado por valor pago no período</div></div>
+      <div class="fr-card fr-kpi" id="kp-pago" data-embeddable><div class="lb">Pago no período</div><div class="vl dash-skeleton" data-draw="kpi" data-source="pag_kpi" data-field="pago" data-row="0" data-fmt="brl">—</div><div class="sub"><span data-draw="kpi" data-source="pag_kpi" data-field="pct_em_dia" data-row="0" data-fmt="pct">—</span> pago até o vencimento</div></div>
+    </div>
+    <div class="fr-grid">
+      <div class="fr-card" id="agenda-pagar" data-embeddable>
+        <h2>Agenda de pagamentos</h2><p class="nt">Saldo vencido e a vencer nas próximas 8 semanas</p>
+        <div class="fr-chart" data-draw="agenda_p" data-source="pag_agenda"></div>
+      </div>
+      <div class="fr-card" id="pagamento-mensal" data-embeddable>
+        <h2>Pagamentos e PMP por mês</h2><p class="nt">Valor pago (barras) e PMP do mês (linha, dias)</p>
+        <div class="fr-chart" data-draw="mes_p" data-source="pag_mes"></div>
+      </div>
+    </div>
+    <div class="fr-grid">
+      <div class="fr-card" id="fornecedores-pagar" data-embeddable>
+        <h2>Maiores fornecedores em aberto</h2><p class="nt">Barra clara: em aberto · barra escura: vencido</p>
+        <div class="fr-chart" data-draw="hb" data-source="pag_forn" data-label="fornecedor"></div>
+      </div>
+      <div class="fr-card" id="natureza-pagar" data-embeddable>
+        <h2>Pagamentos por natureza</h2><p class="nt">10 maiores naturezas pagas no período</p>
+        <div class="fr-chart" data-draw="hb1" data-source="pag_nat" data-label="natureza" data-value="pago"></div>
+      </div>
+    </div>
+  </section>
+
+  <details class="fr-foot">
+    <summary>Como os números são calculados</summary>
+    <p>Contas a receber: títulos NF, FT, CH, DP e RC da SE1 (filial APS, única com títulos na exportação); NCC e RA ficam fora. Vencido = saldo de títulos com vencimento real anterior à data-base. Contas a pagar: títulos NF, RC, TX, ISS, INS, DP e FT da SE2 de todas as filiais, emitidos desde 2025 ou ainda em aberto; adiantamentos (PA), NDF e provisórios (PR) ficam fora. PMR e PMP são médias de dias entre emissão e baixa, ponderadas pelo valor baixado no período escolhido. Os filtros de vendedor, cobrador, região e carteira afetam só o receber; o de filial afeta só o pagar.</p>
+  </details>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="js/shim.js"></script>
+<script src="js/formatos.js"></script>
+<script src="js/calculos.js"></script>
+<script src="js/filtros.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/protheus.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Nunca versionar dados financeiros
+*.csv
+*.xlsx
+.env
