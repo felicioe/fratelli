@@ -35,3 +35,13 @@ Os arquivos são lidos só no navegador. Nada é enviado a servidor e nenhum dad
 4. Em 1–2 minutos o painel fica em `https://SEU-USUARIO.github.io/painel-financeiro/`.
 
 > Pages em repositório privado exige plano pago do GitHub. Como o repositório não tem dados, ele pode ser público.
+
+## Modo Supabase (com login)
+1. Em `js/config.js`, cole a chave **anon public** (Supabase → Project Settings → API). Nunca a `service_role`.
+2. O painel abre com tela de login (usuários criados em Supabase → Authentication → Users) e lê as tabelas `receber` e `pagar`.
+3. Sem chave configurada, o painel volta ao modo de carga manual de CSV.
+
+### Atualizar os dados
+1. SQL Editor: `truncate table receber, pagar restart identity;`
+2. Gere os CSV tratados no painel (botão **Carregar CSV do Protheus manualmente** → **Baixar bases tratadas**).
+3. Table Editor → Import data from CSV em cada tabela.
