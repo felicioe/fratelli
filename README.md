@@ -1,47 +1,36 @@
 # Painel Financeiro Fratelli — Contas a Receber e a Pagar
 
-Dashboard de inadimplência, aging, PMR, PMP e agenda de pagamentos a partir das exportações do **TOTVS Protheus** (Consulta Genérica).
-
-## Como usar (sem servidor)
-1. Abra o `index.html` (ou o link do GitHub Pages).
-2. Em **Carregar exportações do Protheus**, selecione de uma vez os CSV:
-   - **Obrigatórios:** `SE1_*.csv`, `SE2_*.csv`
-   - **Opcionais:** `SA1`, `SA3`, `SA6`, `FRV`, `SED` (nome de vendedor/gerente, região, cobrador, carteira, natureza)
-3. Use os filtros: período, vendedor, gerente, cobrador, usuário de cobrança, região, UF, carteira e filial.
-
-Os arquivos são lidos só no navegador. Nada é enviado a servidor e nenhum dado fica no repositório (`.gitignore` bloqueia `*.csv`).
+Painel de inadimplência, aging, PMR, PMP, cobrança e intragrupo a partir das exportações do **TOTVS Protheus**, com dados no **Supabase** e login.
 
 ## Estrutura
 | Arquivo | Função |
 |---|---|
-| `index.html` | Layout e estilos |
-| `js/protheus.js` | Lê os CSV do Protheus e monta as bases. **Configurações no topo** (filiais, tipos de título, regiões) |
-| `js/calculos.js` | Indicadores: carteira, vencido, % inadimplência, PMR, PMP, aging etc. |
-| `js/graficos.js` | Gráficos (d3.js) |
-| `js/filtros.js` | Filtros e abas |
-| `js/shim.js` | Mini-runtime que liga cálculos, filtros e gráficos |
-| `supabase/schema.sql` | Tabelas para a futura versão com Supabase |
+| `index.html`, `css/painel.css` | Layout |
+| `js/config.js` | URL e chave publishable do Supabase |
+| `js/protheus.js` | Lê os CSV do Protheus e monta as bases. **Configurações no topo** (tipos de título, regiões) |
+| `js/app.js` | Filtros, indicadores, telas e gravação no Supabase |
+| `js/empresas.js` | Empresas do grupo usadas sem Supabase |
+| `supabase/schema.sql` | Tabelas, função de carga e segurança (rodar uma vez) |
+
+## Abas
+- **Visão geral:** cards, conclusões automáticas, aging, posição por empresa, maiores devedores
+- **Receber:** inadimplência por mês de vencimento, PMR, região, cobrador, vendedor, usuário de cobrança, gerente, UF, carteira
+- **Cobrança:** tratativas por cliente (responsável, status, motivo, promessa), gravadas no Supabase para toda a equipe
+- **Títulos:** lista de receber ou pagar, com exportação CSV
+- **Pagar:** agenda 8 semanas, PMP, fornecedores, naturezas
+- **Intragrupo:** saldos entre empresas do grupo e conciliação (A a receber de B × B a pagar a A)
+- **Atualizar dados:** seleciona os CSV e envia ao Supabase (substitui as bases)
+
+## Filtros
+Empresas (uma, várias ou todas) · Operações intragrupo (excluir / incluir / somente) · Contraparte do grupo · Descontados (situação 2 e 7) · Período · Vendedor · Gerente · Cobrador · Região · UF · Busca.
+
+Intragrupo = cliente (SA1) ou fornecedor (SA2) cuja **raiz do CNPJ** está na tabela `empresas_grupo`.
+
+## Atualizar os dados
+1. Exporte do Protheus: SE1, SE2, SA1, SA2, SA3, SA6, FRV, SED.
+2. Painel → **Atualizar dados** → data-base → **Selecionar arquivos** → **Enviar ao Supabase**.
 
 ## Regras de cálculo
-- **Receber:** tipos NF, FT, CH, DP, RC (sem NCC e RA). Vencido = saldo com vencimento real anterior à data-base.
-- **Pagar:** tipos NF, RC, TX, ISS, INS, DP, FT (sem PA, NDF e PR), emitidos desde 2025 ou em aberto.
-- **PMR / PMP:** média de dias entre emissão e baixa, ponderada pelo valor baixado no período.
-- **Data-base:** maior data de emissão do SE1.
-
-## Publicar no GitHub Pages
-1. GitHub → **New repository** → nome `painel-financeiro` → Create.
-2. **Add file → Upload files** → arraste o conteúdo desta pasta → Commit.
-3. **Settings → Pages** → Source: *Deploy from a branch* → `main` / `root` → Save.
-4. Em 1–2 minutos o painel fica em `https://SEU-USUARIO.github.io/painel-financeiro/`.
-
-> Pages em repositório privado exige plano pago do GitHub. Como o repositório não tem dados, ele pode ser público.
-
-## Modo Supabase (com login)
-1. Em `js/config.js`, cole a chave **anon public** (Supabase → Project Settings → API). Nunca a `service_role`.
-2. O painel abre com tela de login (usuários criados em Supabase → Authentication → Users) e lê as tabelas `receber` e `pagar`.
-3. Sem chave configurada, o painel volta ao modo de carga manual de CSV.
-
-### Atualizar os dados
-1. SQL Editor: `truncate table receber, pagar restart identity;`
-2. Gere os CSV tratados no painel (botão **Carregar CSV do Protheus manualmente** → **Baixar bases tratadas**).
-3. Table Editor → Import data from CSV em cada tabela.
+- **Receber:** tipos NF, FT, CH, DP, RC, CC (sem NCC e RA). **Pagar:** NF, RC, TX, ISS, INS, DP, FT (sem PA, NDF e PR), emitidos desde 2025 ou em aberto.
+- **Vencido:** saldo com vencimento real anterior à data-base.
+- **PMR / PMP:** dias entre emissão e baixa, ponderados pelo valor baixado no período.
